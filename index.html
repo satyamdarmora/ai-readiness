@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Readiness — Leadership Assessment</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 900px;
+    height: 700px;
+    background: #181b24;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+  }
+  .legend-bar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #aaa;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .legend-dot.diamond {
+    border-radius: 2px;
+    transform: rotate(45deg);
+    width: 10px;
+    height: 10px;
+  }
+  .legend-dot.star {
+    border-radius: 0;
+    background: none !important;
+    font-size: 18px;
+    line-height: 1;
+    width: auto;
+    height: auto;
+  }
+  .insight-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+    width: 100%;
+    margin-top: 30px;
+  }
+  .insight-card {
+    background: #181b24;
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 4px solid;
+  }
+  .insight-card.champion { border-color: #22c55e; }
+  .insight-card.runner { border-color: #3b82f6; }
+  .insight-card.watch { border-color: #ef4444; }
+  .insight-card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .insight-card.champion h3 { color: #22c55e; }
+  .insight-card.runner h3 { color: #3b82f6; }
+  .insight-card.watch h3 { color: #ef4444; }
+  .insight-card p {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.6;
+  }
+  .insight-card .name {
+    font-weight: 700;
+    color: #fff;
+  }
+  .footer {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<h1>AI Readiness: Leadership Assessment</h1>
+<p class="subtitle">Awareness of AI Capabilities vs Openness to Learning & Disruption</p>
+
+<div class="chart-container">
+  <canvas id="chart"></canvas>
+</div>
+
+<div class="legend-bar">
+  <div class="legend-item"><div class="legend-dot star">⭐</div> AI Champions</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Runner-up</div>
+  <div class="legend-item"><div class="legend-dot diamond" style="background:#ef4444"></div> Watch out for</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6b7280"></div> Other leaders</div>
+</div>
+
+<div class="insight-cards">
+  <div class="insight-card champion">
+    <h3>Most Aware</h3>
+    <p><span class="name">Divi Ramola</span> — Names specific tools (Whisper, Sarvam, ElevenLabs), breaks work into sub-tasks with per-task automation %. Already thinks in AI-augmented workflows.</p>
+  </div>
+  <div class="insight-card champion">
+    <h3>Most Open to Learning</h3>
+    <p><span class="name">Dhruv Mathur</span> — Says his own function's junior work is 100% automatable. Admits personal skill gaps. Radical honesty about disruption to his own role.</p>
+  </div>
+  <div class="insight-card runner">
+    <h3>Runner-up (Open)</h3>
+    <p><span class="name">Gurpreet</span> — "AGENT ROLE vs HUMAN ROLE" framework in every answer. Already mentally redesigning her function for AI. Implementation-ready thinking.</p>
+  </div>
+  <div class="insight-card watch">
+    <h3>Watch: Active Refusal</h3>
+    <p>"Little Impact" on marketing assets despite AI creative tools transforming the industry. Comment reveals a policy choice disguised as an assessment.</p>
+  </div>
+  <div class="insight-card watch">
+    <h3>Watch: Fear-Based</h3>
+    <p>Every finance role scored identically at 20%. No differentiation between journal entries (highly automatable) and tax advisory. Risk language in every comment. Needs a demo, not a debate.</p>
+  </div>
+  <div class="insight-card watch">
+    <h3>Watch: Selective Blocker</h3>
+    <p>Open about AI replacing their team's work, closed about it touching their own role. Uses high-abstraction verbs to make own work seem non-automatable. "AI is for my team, not for me" mindset.</p>
+  </div>
+</div>
+
+<p class="footer">Assessment based on AI Readiness survey (Columns A–E) independently scored, then compared against self-assessments (Column F).</p>
+
+<script>
+const leaders = [
+  { x: 9.5, y: 9.0, name: 'Divi Ramola',    type: 'champion', label: 'Most Aware' },
+  { x: 9.0, y: 9.5, name: 'Dhruv Mathur',   type: 'champion', label: 'Most Open' },
+  { x: 8.0, y: 8.5, name: 'Gurpreet',       type: 'runner',   label: 'Runner-up (Open)' },
+  { x: 7.5, y: 7.5, name: 'Ashish Agrawal', type: 'other',    label: '' },
+  { x: 7.5, y: 7.0, name: 'Maanas Dwivedi', type: 'other',    label: '' },
+  { x: 7.0, y: 6.5, name: 'Saurabh Bansal', type: 'other',    label: '' },
+  { x: 6.5, y: 6.0, name: 'Guneet',         type: 'other',    label: '' },
+  { x: 5.0, y: 5.0, name: 'Nishit',         type: 'other',    label: '' },
+  { x: 5.0, y: 5.5, name: 'Shiva',          type: 'other',    label: '' },
+  { x: 6.0, y: 4.0, name: 'Marut Singh',    type: 'watch',    label: 'Selective Blocker' },
+  { x: 3.5, y: 3.0, name: 'Rohan Agarwal',  type: 'watch',    label: 'Fear-Based' },
+  { x: 5.5, y: 2.0, name: 'Abhinav',        type: 'watch',    label: 'Active Refusal' },
+];
+
+const colors = {
+  champion: '#22c55e',
+  runner: '#3b82f6',
+  watch: '#ef4444',
+  other: '#6b7280'
+};
+
+const sizes = {
+  champion: 14,
+  runner: 11,
+  watch: 11,
+  other: 8
+};
+
+const shapes = {
+  champion: 'star',
+  runner: 'rectRounded',
+  watch: 'triangle',
+  other: 'circle'
+};
+
+// Group by type for separate datasets
+const types = ['champion', 'runner', 'other', 'watch'];
+const datasets = types.map(type => ({
+  label: type,
+  data: leaders.filter(l => l.type === type).map(l => ({ x: l.x, y: l.y, name: l.name, lbl: l.label })),
+  backgroundColor: colors[type],
+  borderColor: colors[type],
+  pointRadius: sizes[type],
+  pointHoverRadius: sizes[type] + 4,
+  pointStyle: shapes[type],
+  borderWidth: 0,
+}));
+
+const quadrantAnnotations = {
+  quadBG_topRight: {
+    type: 'box', xMin: 5.5, xMax: 11, yMin: 5.5, yMax: 11,
+    backgroundColor: 'rgba(34,197,94,0.04)', borderWidth: 0
+  },
+  quadBG_bottomLeft: {
+    type: 'box', xMin: 1, xMax: 5.5, yMin: 1, yMax: 5.5,
+    backgroundColor: 'rgba(239,68,68,0.04)', borderWidth: 0
+  },
+  lineH: {
+    type: 'line', yMin: 5.5, yMax: 5.5, borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderDash: [6,4]
+  },
+  lineV: {
+    type: 'line', xMin: 5.5, xMax: 5.5, borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderDash: [6,4]
+  },
+  labelTR: {
+    type: 'label', xValue: 8.8, yValue: 10.3,
+    content: ['AI Champions'], color: 'rgba(34,197,94,0.5)',
+    font: { size: 14, weight: 'bold', style: 'italic' }
+  },
+  labelBL: {
+    type: 'label', xValue: 2.8, yValue: 1.5,
+    content: ['Biggest Risk'], color: 'rgba(239,68,68,0.5)',
+    font: { size: 14, weight: 'bold', style: 'italic' }
+  },
+  labelTL: {
+    type: 'label', xValue: 2.8, yValue: 10.3,
+    content: ['Open but Unaware'], color: 'rgba(255,255,255,0.15)',
+    font: { size: 12, style: 'italic' }
+  },
+  labelBR: {
+    type: 'label', xValue: 8.8, yValue: 1.5,
+    content: ['Aware but Resistant'], color: 'rgba(255,255,255,0.15)',
+    font: { size: 12, style: 'italic' }
+  },
+};
+
+// Add labels — names for champions/runner, only tags for watch-outs
+leaders.forEach((l, i) => {
+  if (l.type === 'champion' || l.type === 'runner') {
+    quadrantAnnotations['name_' + i] = {
+      type: 'label',
+      xValue: l.x,
+      yValue: l.y,
+      xAdjust: 0,
+      yAdjust: -28,
+      content: [l.name],
+      color: colors[l.type],
+      font: { size: 12, weight: 'bold' },
+    };
+    quadrantAnnotations['tag_' + i] = {
+      type: 'label',
+      xValue: l.x,
+      yValue: l.y,
+      xAdjust: 0,
+      yAdjust: -46,
+      content: [l.label],
+      color: colors[l.type],
+      font: { size: 10, style: 'italic' },
+    };
+  } else if (l.type === 'watch') {
+    quadrantAnnotations['tag_' + i] = {
+      type: 'label',
+      xValue: l.x,
+      yValue: l.y,
+      xAdjust: 0,
+      yAdjust: 28,
+      content: [l.label],
+      color: colors[l.type],
+      font: { size: 10, style: 'italic' },
+    };
+  }
+});
+
+const ctx = document.getElementById('chart').getContext('2d');
+new Chart(ctx, {
+  type: 'scatter',
+  data: { datasets },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { top: 20, right: 20, bottom: 10, left: 10 } },
+    scales: {
+      x: {
+        min: 1, max: 11,
+        title: {
+          display: true,
+          text: 'Awareness of AI Capabilities →',
+          color: '#aaa',
+          font: { size: 14, weight: 'bold' }
+        },
+        ticks: {
+          color: '#666',
+          callback: function(v) {
+            if (v === 2) return 'Low';
+            if (v === 6) return 'Mid';
+            if (v === 10) return 'High';
+            return '';
+          }
+        },
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        border: { color: 'rgba(255,255,255,0.1)' }
+      },
+      y: {
+        min: 1, max: 11,
+        title: {
+          display: true,
+          text: 'Openness to Learning & Disruption →',
+          color: '#aaa',
+          font: { size: 14, weight: 'bold' }
+        },
+        ticks: {
+          color: '#666',
+          callback: function(v) {
+            if (v === 2) return 'Low';
+            if (v === 6) return 'Mid';
+            if (v === 10) return 'High';
+            return '';
+          }
+        },
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        border: { color: 'rgba(255,255,255,0.1)' }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e2030',
+        titleColor: '#fff',
+        bodyColor: '#ccc',
+        borderColor: '#333',
+        borderWidth: 1,
+        padding: 12,
+        displayColors: false,
+        callbacks: {
+          title: function(items) {
+            return items[0].raw.name;
+          },
+          label: function(item) {
+            const lbl = item.raw.lbl;
+            return lbl ? lbl : `Awareness: ${item.raw.x}/10 | Openness: ${item.raw.y}/10`;
+          }
+        }
+      },
+      annotation: {
+        annotations: quadrantAnnotations
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
